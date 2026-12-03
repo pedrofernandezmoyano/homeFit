@@ -1,0 +1,68 @@
+<form class="workout-form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+  <div class="field-group">
+    <label for="minutos">Tiempo disponible (minutos)</label>
+    <input
+      id="minutos"
+      type="number"
+      min="10"
+      max="120"
+      step="5"
+      formControlName="minutos"
+    />
+    @if (form.controls.minutos.touched && form.controls.minutos.invalid) {
+      <small class="error-text">
+        Introduce un tiempo válido entre 10 y 120 minutos.
+      </small>
+    }
+  </div>
+
+  <div class="field-row">
+    <div class="field-group">
+      <label for="nivel">Nivel</label>
+      <select id="nivel" formControlName="nivel">
+        @for (lvl of levels; track lvl) {
+          <option [value]="lvl">{{ lvl }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label for="objetivo">Objetivo</label>
+      <select id="objetivo" formControlName="objetivo">
+        @for (goal of goals; track goal) {
+          <option [value]="goal">{{ goal }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="field-group">
+    <span class="field-label">Equipamiento disponible en casa</span>
+    <div class="equipment-grid">
+      @for (item of equipmentOptions; track item) {
+        <button
+          type="button"
+          class="chip"
+          [class.selected]="isEquipmentSelected(item)"
+          [attr.aria-pressed]="isEquipmentSelected(item)"
+          (click)="toggleEquipment(item)"
+        >
+          {{ item }}
+        </button>
+      }
+    </div>
+    @if (form.controls.equipamiento.touched && form.controls.equipamiento.invalid) {
+      <small class="error-text">
+        Selecciona al menos una opción de equipamiento (aunque sea sin material).
+      </small>
+    }
+  </div>
+
+  <button
+    type="submit"
+    class="btn-submit"
+    [disabled]="form.invalid || loading"
+  >
+    {{ loading ? 'Generando entrenamiento...' : 'Generar entrenamiento' }}
+  </button>
+</form>

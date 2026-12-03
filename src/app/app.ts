@@ -1,12 +1,36 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Workout, WorkoutRequest, WorkoutResponse } from './services/workout';
+import { WorkoutForm } from './components/workout-form/workout-form';
+import { WorkoutResult } from './components/workout-result/workout-result';
 
 @Component({
-  imports: [RouterOutlet],
   selector: 'app-root',
-  styleUrl: './app.css',
+  imports: [CommonModule, WorkoutForm, WorkoutResult],
   templateUrl: './app.html',
+  styleUrl: './app.css',
 })
 export class App {
-  protected readonly title = signal('proyectoia');
+  private readonly workoutService = inject(Workout);
+
+  readonly loading = signal(false);
+  readonly errorMessage = signal<string | null>(null);
+  readonly workout = signal<WorkoutResponse | null>(null);
+
+  onGenerateWorkout(payload: WorkoutRequest): void {
+    this.loading.set(true);
+    this.errorMessage.set(null);
+    this.workout.set(null);
+
+    this.workoutService.generateWorkout(payload).subscribe({
+      next: (response) => {
+        this.workout.set(response);
+        this.loading.set(false);
+      },
+      error: (err: Error) => {
+        this.errorMessage.set(err.message || 'Ha ocurrido un error inesperado.');
+        this.loading.set(false);
+      },
+    });
+  }
 }

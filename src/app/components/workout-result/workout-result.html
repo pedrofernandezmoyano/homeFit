@@ -1,0 +1,89 @@
+@if (loading) {
+  <div class="state-box loading-box" role="status" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <p>Tu entrenador está preparando la rutina adaptada a tu tiempo y material...</p>
+  </div>
+}
+
+@if (!loading && errorMessage) {
+  <div class="state-box error-box" role="alert">
+    <strong>No se pudo generar el entrenamiento:</strong>
+    <p>{{ errorMessage }}</p>
+  </div>
+}
+
+@if (!loading && !errorMessage && workout) {
+  <section class="result-card">
+    <div class="coach-banner">
+      <p class="coach-message">"{{ workout.mensajeEntrenador }}"</p>
+    </div>
+
+    <div class="phase-grid">
+      <div class="phase-box">
+        <h3>Calentamiento</h3>
+        <p>{{ workout.calentamiento }}</p>
+      </div>
+      <div class="phase-box">
+        <h3>Vuelta a la calma</h3>
+        <p>{{ workout.enfriamiento }}</p>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="workout-table">
+        <thead>
+          <tr>
+            <th>Ejercicio</th>
+            <th>Series</th>
+            <th>Repeticiones</th>
+            <th>Descanso</th>
+            <th>Demo</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of workout.ejercicios; track item.nombre) {
+            <tr>
+              <td data-label="Ejercicio"><strong>{{ item.nombre }}</strong></td>
+              <td data-label="Series">{{ item.series }}</td>
+              <td data-label="Repeticiones">{{ item.repeticiones }}</td>
+              <td data-label="Descanso">{{ item.descanso }}</td>
+              <td data-label="Demo">
+                <button
+                  type="button"
+                  class="btn-demo"
+                  (click)="toggleDemo(item)"
+                >
+                  {{ selectedExercise?.nombre === item.nombre ? 'Ocultar demo' : 'Ver demo' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (selectedExercise) {
+      <div class="demo-panel">
+        <div class="demo-header">
+          <h4>Técnica y demo: {{ selectedExercise.nombre }}</h4>
+          <button
+            type="button"
+            class="btn-close-demo"
+            (click)="selectedExercise = null"
+          >
+            Cerrar
+          </button>
+        </div>
+        <p>{{ selectedExercise.consejoTecnico }}</p>
+        <a
+          class="demo-link"
+          [href]="getYoutubeDemoUrl(selectedExercise)"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Buscar vídeo demostrativo en YouTube
+        </a>
+      </div>
+    }
+  </section>
+}
